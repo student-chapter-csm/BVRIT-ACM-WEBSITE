@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  FACULTY
+}
+
+enum EventType {
+  WORKSHOP
+  HACKATHON
+  TALK
+  COMPETITION
+  OTHER
+}
+
+enum RegistrationType {
+  SINGLE
+  TEAM
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+
+  events       Event[]  @relation("EventCreatedBy")
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([role])
+}
+
+model Event {
+  id                   String           @id @default(uuid())
+  title                String
+  slug                 String           @unique
+  shortDescription     String
+  description          String
+  type                 EventType
+
+  startDate             DateTime
+  endDate               DateTime
+  registrationDeadline  DateTime
+
+  registrationType     RegistrationType
+  minTeamSize           Int?
+  maxTeamSize           Int?
+
+  venue                String
+  posterUrl             String?
+
+  isPublished           Boolean          @default(false)
+  isDeleted             Boolean          @default(false)
+
+  createdById           String
+  createdBy             Admin            @relation("EventCreatedBy", fields: [createdById], references: [id])
+
+  registrations         Registration[]
+  galleryImages         GalleryImage[]
+
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([isPublished])
+  @@index([registrationDeadline])
+  @@index([startDate])
+  @@index([isDeleted])
+}
+
+model Registration {
+  id                   String            @id @default(uuid())
+
+  eventId              String
+  event                Event             @relation(fields: [eventId], references: [id])
+
+  registrationType     RegistrationType
+
+  // Primary registrant (individual or team leader)
+  name                 String
+  email                String
+  phone                String
+
+  // Academic details
+  rollNo               String
+  year                 String
+  college              String
+
+  // Team details
+  teamName             String?
+  teamSize             Int
+
+  // Payment
+  paymentReceiptNo      String?
+  paymentScreenshotUrl  String?
+  paymentStatus         PaymentStatus     @default(PENDING)
+
+  teamMembers          TeamMember[]
+
+  createdAt            DateTime          @default(now())
+
+  @@unique([eventId, email])
+  @@index([paymentStatus])
+}
+
+model TeamMember {
+  id               String        @id @default(uuid())
+
+  registrationId   String
+  registration     Registration  @relation(fields: [registrationId], references: [id])
+
+  name             String
+  email            String
+  phone            String
+
+  rollNo           String
+  year             String
+  college          String
+}
+
+model GalleryImage {
+  id          String   @id @default(uuid())
+
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id])
+
+  imageUrl    String
+  caption     String?
+
+  createdAt   DateTime @default(now())
+}
