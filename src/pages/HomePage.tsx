@@ -6,10 +6,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRightIcon, BookOpenIcon, CalendarIcon, UsersIcon, PhotographIcon, MailIcon, WhatsAppIcon, LinkedInIcon, InstagramIcon } from '../components/icons';
 import { Reveal } from '../components/Reveal';
 import { Footer } from '../components/Footer';
-import heroBg from '../assets/hero_bg.jpg';
-import heroBgLight from '../assets/hero_bg-light.jpg';
-import missionImg from '../assets/MISSION.png';
-import visionImg from '../assets/VISION.png';
+import heroBg from '../Assets/hero_bg.jpg';
+import heroBgLight from '../Assets/hero_bg-light.jpg';
+import missionImg from '../Assets/MISSION.png';
+import visionImg from '../Assets/VISION.png';
 import { useTheme } from '../context/ThemeContext';
 
 import { EventGallery3D } from '../components/EventGallery3D';
